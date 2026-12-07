@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IELTS Reading: Classifying societies</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #000000;
+        font-size: 15px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+    /* ---------- TOP BAR (giống thanh tiêu đề bài thi IELTS trên máy) ---------- */
+    .topbar {
+        flex: 0 0 auto;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #d0d0d0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 18px; }
+    .logo {
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 1px;
+        color: #d4002a;
+    }
+    .candidate { font-size: 14px; color: #333; }
+    .candidate a { color: #0b57d0; font-weight: 700; text-decoration: none; }
+    .candidate a:hover { text-decoration: underline; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .score { font-weight: 700; border: 1px solid #000; padding: 3px 10px; }
+    .btn-reset {
+        font-family: inherit; font-size: 13px;
+        background: #fff; border: 1px solid #767676; padding: 4px 12px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #f0f0f0; }
+
+    /* ---------- PART BAR ---------- */
+    .part-bar {
+        flex: 0 0 auto;
+        background: #f1f2ec;
+        border-bottom: 1px solid #d0d0d0;
+        padding: 10px 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .part-bar strong { font-size: 15px; }
+
+    /* ---------- MAIN SPLIT ---------- */
+    .dashboard {
+        flex: 1 1 auto;
+        display: flex;
+        min-height: 0;
+    }
+    .reading-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+    .divider {
+        flex: 0 0 8px;
+        background: #e5e5e5;
+        border-left: 1px solid #d0d0d0;
+        border-right: 1px solid #d0d0d0;
+    }
+    .quiz-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+
+    .reading-panel h1 {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .reading-panel p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    /* ---------- QUESTIONS ---------- */
+    .q-block { margin-bottom: 36px; }
+    .q-block h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .q-instr { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+    .q-instr p { margin-bottom: 4px; }
+    .tfng-key { margin: 10px 0 0; border-collapse: collapse; }
+    .tfng-key td { padding: 2px 14px 2px 0; vertical-align: top; }
+
+    .notes-box {
+        border: 1px solid #000;
+        padding: 18px 22px;
+        line-height: 2.3;
+        font-size: 15px;
+    }
+    .notes-box h3 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .notes-box h4 { font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .notes-box ul { list-style: none; padding-left: 4px; }
+    .notes-box li { display: block; padding-left: 16px; text-indent: -16px; }
+    .notes-box li::before { content: "•"; display: inline-block; width: 16px; text-indent: 0; }
+
+    .gap {
+        display: inline-block;
+        width: 96px;
+        height: 26px;
+        padding: 0 4px;
+        margin: 0 3px;
+        border: 1px solid #767676;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+        vertical-align: middle;
+        text-indent: 0;
+        background: #fff;
+        color: #000;
+    }
+    .gap::placeholder { color: #000; font-weight: 700; }
+    .gap:focus { outline: 2px solid #0b57d0; outline-offset: 0; border-color: #0b57d0; }
+    .gap:disabled { color: #000; background: #fff; }
+    .gap.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .gap.wrong { border: 2px solid #d4002a; background: #fdecee; }
+
+    .tf-item { margin-bottom: 20px; }
+    .tf-item.active { background: #fbfbf6; }
+    .tf-stmt { font-size: 15px; line-height: 1.6; margin-bottom: 6px; }
+    .tf-stmt b { margin-right: 6px; }
+    .tf-options { display: flex; flex-direction: column; gap: 2px; padding-left: 22px; }
+    .tf-options label {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 15px; cursor: pointer; padding: 3px 6px; width: fit-content;
+    }
+    .tf-options label:hover { background: #f1f2ec; }
+    .tf-options input { width: 16px; height: 16px; accent-color: #000; }
+    .tf-options label.is-correct { background: #e9f6ec; font-weight: 700; }
+    .tf-options label.is-wrong { background: #fdecee; text-decoration: line-through; }
+
+    /* ---------- GIẢI THÍCH TIẾNG VIỆT ---------- */
+    .exp {
+        display: none;
+        margin-top: 10px;
+        border: 1px solid #d0d0d0;
+        border-left: 4px solid #767676;
+        background: #fafafa;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .exp.show { display: block; }
+    .exp.ok { border-left-color: #1e8e3e; }
+    .exp.bad { border-left-color: #d4002a; }
+    .exp .verdict { font-weight: 700; margin-bottom: 6px; }
+    .exp.ok .verdict { color: #1e8e3e; }
+    .exp.bad .verdict { color: #d4002a; }
+    .exp p { margin-bottom: 4px; }
+    .exp .quote {
+        font-style: italic;
+        background: #fff;
+        border: 1px dashed #c8c8c8;
+        padding: 6px 10px;
+        margin: 6px 0;
+    }
+    .exp .tip { color: #6b4e00; background: #fff8e1; padding: 4px 8px; margin-top: 6px; }
+    .notes-exp-title { font-weight: 700; font-size: 16px; margin: 20px 0 6px; display: none; }
+    .notes-exp-title.show { display: block; }
+
+    .summary {
+        display: none;
+        border: 2px solid #000;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    .summary.show { display: block; }
+
+    /* ---------- BOTTOM NAV ---------- */
+    .navbar {
+        flex: 0 0 auto;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+        border-top: 1px solid #d0d0d0;
+        background: #ffffff;
+    }
+    .nav-part { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-part > span { font-weight: 700; margin-right: 8px; font-size: 14px; }
+    .nav-num {
+        width: 28px; height: 28px;
+        font-family: inherit; font-size: 13px;
+        border: 1px solid #767676; background: #fff; cursor: pointer;
+    }
+    .nav-num:hover { border-color: #000; }
+    .nav-num.answered { background: #e5e5e5; border-color: #333; font-weight: 700; }
+    .nav-num.correct { background: #1e8e3e; border-color: #1e8e3e; color: #fff; }
+    .nav-num.wrong { background: #d4002a; border-color: #d4002a; color: #fff; }
+
+    .btn-submit {
+        font-family: inherit; font-size: 14px; font-weight: 700;
+        background: #000; color: #fff; border: 1px solid #000;
+        padding: 8px 18px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-submit:hover { background: #333; }
+    .btn-submit:disabled { background: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; }
+
+    /* ---------- HIGHLIGHT & NOTES ---------- */
+    mark.hl { background: #ffeb3b; color: inherit; cursor: pointer; padding: 0; }
+    mark.hl.has-note { background: #cfe3ff; border-bottom: 2px solid #0b57d0; }
+    mark.hl.note-end::after { content: "📝"; font-size: 11px; margin-left: 2px; }
+    .hl-menu, .note-pop {
+        position: fixed; display: none; z-index: 1000;
+        background: #fff; border: 1px solid #767676;
+        box-shadow: 0 3px 10px rgba(0,0,0,.2);
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .hl-menu button {
+        display: block; width: 100%; min-width: 120px; text-align: left;
+        padding: 8px 16px; border: none; background: #fff;
+        font: 14px Arial, Helvetica, sans-serif; cursor: pointer;
+    }
+    .hl-menu button:hover { background: #e8eef9; }
+    .hl-menu button + button { border-top: 1px solid #eee; }
+    .note-pop { padding: 10px; width: 270px; }
+    .note-pop .np-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .note-pop .np-quote { font-size: 12px; color: #555; font-style: italic; margin-bottom: 6px; max-height: 40px; overflow: hidden; }
+    .note-pop textarea {
+        width: 100%; height: 90px; resize: vertical; padding: 6px;
+        font: 14px Arial, Helvetica, sans-serif; border: 1px solid #767676;
+    }
+    .note-pop .np-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    .note-pop .np-actions button { font: 13px Arial; padding: 4px 12px; border: 1px solid #767676; background: #fff; cursor: pointer; }
+    .note-pop .np-actions .np-save { background: #000; color: #fff; border-color: #000; }
+    .part-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hl-hint { font-size: 12px; color: #666; }
+
+    @media (max-width: 900px) {
+        body { overflow: auto; height: auto; display: block; }
+        .dashboard { flex-direction: column; }
+        .reading-panel, .quiz-panel { width: 100%; padding: 20px; overflow: visible; }
+        .divider { flex: 0 0 8px; border: none; border-top: 1px solid #d0d0d0; border-bottom: 1px solid #d0d0d0; }
+        .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+        .navbar { position: sticky; bottom: 0; height: auto; padding: 8px 12px; flex-wrap: wrap; }
+        .candidate { font-size: 13px; }
+    }
+
+    .passage-sub { text-align: center; font-style: italic; font-size: 15px; margin: -12px 0 20px; color: #333; }
+    .reading-panel p .para-letter { font-weight: 700; margin-right: 8px; }
+    .reading-panel p.bullet { padding-left: 22px; text-indent: -14px; }
+    .notes-box p { margin: 6px 0; line-height: 2.3; }
+    .mc-question { font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .opt-list { margin: 6px 0 0 0; padding-left: 0; list-style: none; }
+    .opt-list li { margin-bottom: 4px; }
+    .tf-options label b { margin-right: 2px; }
+    .list-box { border: 1px solid #000; padding: 10px 18px; margin: 6px 0 16px; width: fit-content; max-width: 100%; line-height: 1.7; font-size: 15px; }
+    .list-box h3 { text-align: center; font-size: 15px; margin-bottom: 4px; }
+    .list-box .li { display: flex; gap: 12px; }
+    .list-box .li b { min-width: 30px; }
+    .sel-item { margin-bottom: 12px; }
+    .sel-row { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+    .sel-row > b { min-width: 22px; }
+    .sel-row > span { flex: 0 1 auto; }
+    .sel-row select { font: 14px Arial, Helvetica, sans-serif; height: 28px; min-width: 84px; border: 1px solid #767676; background: #fff; padding: 0 4px; cursor: pointer; }
+    .sel-row select:focus { outline: 2px solid #0b57d0; }
+    .sel-row select.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .sel-row select.wrong { border: 2px solid #d4002a; background: #fdecee; }
+    .sel-row select:disabled { color: #000; opacity: 1; }
+  .nt{line-height:2.1}
+  .nt .gap{width:130px}
+  .nt .nt-h{font-weight:700;margin:10px 0 2px}
+  .nt ul{padding-left:22px;margin:0}
+  .ntab{border-collapse:collapse;line-height:2.1}
+  .ntab td{vertical-align:top;padding:2px 10px 2px 0}
+  .ntab td:first-child{font-weight:700;white-space:nowrap}
+  .psub{font-size:16px;font-weight:700;margin:18px 0 8px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <span class="logo">IELTS</span>
+        <span class="candidate"><a href="https://www.facebook.com/nvtielts/" target="_blank" rel="noopener">Nguyễn Văn Thắng</a></span>
+    </div>
+    <div class="topbar-right">
+        <span class="score" id="scoreDisplay">0 / 13</span>
+        <button class="btn-reset" id="resetQuizBtn">Làm lại</button>
+    </div>
+</header>
+
+<div class="part-bar">
+    <div><strong>Part 1</strong><br>Read the text and answer questions 1–13.</div>
+</div>
+
+<main class="dashboard">
+    <section class="reading-panel">
+<h1>Classifying societies</h1>
+<p><span class="para-letter">A</span>Although humans have established many types of societies throughout history, sociologists and anthropologists tend to classify different societies according to the degree to which different groups within a society have unequal access to advantages such as resources, prestige or power, and usually refer to four basic types of societies. From least to most socially complex they are clans, tribes, chiefdoms and states.</p>
+<p class="psub">Clan</p>
+<p><span class="para-letter">B</span>These are small-scale societies of hunters and gatherers, generally of fewer than 100 people, who move seasonally to exploit wild (undomesticated) food resources. Most surviving hunter-gatherer groups are of this kind, such as the Hadza of Tanzania or the San of southern Africa. Clan members are generally kinsfolk, related by descent or marriage. Clans lack formal leaders, so there are no marked economic differences or disparities in status among their members.</p>
+<p><span class="para-letter">C</span>Because clans are composed of mobile groups of hunter-gatherers, their sites consist mainly of seasonally occupied camps, and other smaller and more specialised sites. Among the latter are kill or butchery sites – locations where large mammals are killed and sometimes butchered – and work sites, where tools are made or other specific activities carried out. The base camp of such a group may give evidence of rather insubstantial dwellings or temporary shelters, along with the debris of residential occupation.</p>
+<p class="psub">Tribe</p>
+<p><span class="para-letter">D</span>These are generally larger than mobile hunter-gatherer groups, but rarely number more than a few thousand, and their diet or subsistence is based largely on cultivated plants and domesticated animals. Typically, they are settled farmers, but they may be nomadic with a very different, mobile economy based on the intensive exploitation of livestock. These are generally multi-community societies, with the individual communities integrated into the large society through kinship ties. Although some tribes have officials and even a “capital” or seat of government, such officials lack the economic base necessary for effective use of power.</p>
+<p><span class="para-letter">E</span>The typical settlement pattern for tribes is one of settled agricultural homesteads or villages. Characteristically, no one settlement dominates any of the others in the region. Instead, the archaeologist finds evidence for isolated, permanently occupied houses or for permanent villages. Such villages may be made up of a collection of free-standing houses, like those of the first farms of the Danube valley in Europe. Or they may be clusters of buildings grouped together, for example, the pueblos of the American Southwest, and the early farming village or the small town of Çatalhöyük in modern Turkey.</p>
+<p class="psub">Chiefdom</p>
+<p><span class="para-letter">F</span>These operate on the principle of ranking – differences in social status between people. Different lineages (a lineage is a group claiming descent from a common ancestor) are graded on a scale of prestige, and the senior lineage, and hence the society as a whole, is governed by a chief. Prestige and rank are determined by how closely related one is to the chief, and there is no true stratification into classes. The role of the chief is crucial.</p>
+<p><span class="para-letter">G</span>Often, there is local specialization in craft products, and surpluses of these and of foodstuffs are periodically paid as an obligation to the chief. He uses these to maintain his retainers and may use them for redistribution to his subjects. The chiefdom generally has a center of power, often with temples, residences of the chief and his retainers, and craft specialists. Chiefdoms vary greatly in size, but the range is generally between about 5000 and 20,000 persons.</p>
+<p class="psub">Early State</p>
+<p><span class="para-letter">H</span>These preserve many of the features of chiefdoms, but the ruler (perhaps a king or sometimes a queen) has explicit authority to establish laws and also to enforce them by the use of a standing army. Society no longer depends totally upon kin relationships: it is now stratified into different classes. Agricultural workers and the poorer urban dwellers form the lowest classes, with the craft specialists above, and the priests and kinsfolk of the ruler higher still. The functions of the ruler are often separated from those of the priest: the palace is distinguished from the temple. The society is viewed as a territory owned by the ruling lineage and populated by tenants who have an obligation to pay taxes. The central capital houses a bureaucratic administration of officials; one of their principal purposes is to collect revenue (often in the form of taxes and tolls) and distribute it to government, army and craft specialists. Many early states developed complex redistribution systems to support these essential services.</p>
+<p><span class="para-letter">I</span>This rather simple social typology, set out by Elman Service and elaborated by William Sanders and Joseph Marino, can be criticised, and it should not be used unthinkingly. Nevertheless, if we are seeking to talk about early societies, we must use words and hence concepts to do so. Service’s categories provide a good framework to help organise our thoughts.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="quiz-panel" id="quizPanel">
+        <div class="summary" id="summary"></div>
+        <div id="quiz-container"></div>
+    </section>
+</main>
+
+<footer class="navbar">
+    <div class="nav-part" id="navPart"><span>Part 1</span></div>
+    <button class="btn-submit" id="navSubmitBtn">Nộp bài</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="hl-menu" id="hlMenu"></div>
+<div class="note-pop" id="notePop">
+    <div class="np-title">Notes</div>
+    <div class="np-quote" id="npQuote"></div>
+    <textarea id="npText" placeholder="Ghi chú của bạn..."></textarea>
+    <div class="np-actions">
+        <button id="npDelete">Delete</button>
+        <button id="npCancel">Cancel</button>
+        <button class="np-save" id="npSave">Save</button>
+    </div>
+</div>
+
+<script>
+    const TF = ['TRUE', 'FALSE', 'NOT GIVEN'].map(v => ({ v, label: v }));
+    const TEST = {
+        part: 1,
+        answers: {
+            1: `TRUE`, 2: `NOT GIVEN`, 3: `FALSE`, 4: `TRUE`, 5: `TRUE`, 6: `TRUE`, 7: `NOT GIVEN`,
+            8: [`tools`], 9: [`nomadic`], 10: [`grouped together`, `clusters`, `in clusters`], 11: [`foodstuffs`, `foodstuff`],
+            12: [`20,000`, `20000`, `20,000 persons`, `20000 persons`, `20,000 people`], 13: [`craft specialists`]
+        },
+        blocks: [
+            {
+                type: 'radio', title: `Questions 1–7`, options: TF,
+                instr: `<p>Do the following statements agree with the information given in Reading Passage 1?</p><p>In boxes 1–7 on your answer sheet, write</p>
+                    <table class="tfng-key"><tr><td><b>TRUE</b></td><td>if the statement agrees with the information</td></tr><tr><td><b>FALSE</b></td><td>if the statement contradicts the information</td></tr><tr><td><b>NOT GIVEN</b></td><td>if there is no information on this</td></tr></table>`,
+                items: [
+                    { n: 1, text: `There is little economic difference between members of a clan.` },
+                    { n: 2, text: `The farmers of a tribe grow a wide range of plants.` },
+                    { n: 3, text: `One settlement is more important than any other settlements in a tribe.` },
+                    { n: 4, text: `A member's status in a chiefdom is determined by how closely they are related to the chief.` },
+                    { n: 5, text: `There are people who craft goods in chiefdoms.` },
+                    { n: 6, text: `The king keeps order in the state by maintaining a military.` },
+                    { n: 7, text: `Bureaucratic officers receive higher salaries than other members.` }
+                ]
+            },
+            {
+                type: 'notes', title: `Questions 8–13`, gaps: [8, 9, 10, 11, 12, 13],
+                instr: `<p>Answer the questions below.</p><p>Choose <b>NO MORE THAN TWO WORDS AND/OR A NUMBER</b> from the passage for each answer.</p><p>Write your answers in boxes 8–13 on your answer sheet.</p>`,
+                html: `<div class="nt">
+                    <p><b>8</b>&nbsp; What is made at the clan work sites? {{8}}</p>
+                    <p><b>9</b>&nbsp; What is the other way of life for tribes besides settled farming? {{9}}</p>
+                    <p><b>10</b>&nbsp; How are Çatalhöyük's housing units arranged? {{10}}</p>
+                    <p><b>11</b>&nbsp; What does a chief give to his subjects as rewards besides crafted goods? {{11}}</p>
+                    <p><b>12</b>&nbsp; What is the largest possible population of a chiefdom? {{12}}</p>
+                    <p><b>13</b>&nbsp; Which group of people is near the bottom of an early state but higher than the farmers? {{13}}</p>
+                    </div>`
+            }
+        ],
+        exp: {
+            1: {
+                kw: `<b>little economic difference</b> ... clan`, loc: `Đoạn B, câu cuối`,
+                quote: `Clans lack formal leaders, so there are <b>no marked economic differences</b> or disparities in status among their members.`,
+                vi: `"little economic difference" = "no marked economic differences" (không có khác biệt kinh tế rõ rệt). Đáp án: <b>TRUE</b>.`,
+                tip: ``
+            },
+            2: {
+                kw: `farmers of a tribe grow a <b>wide range of plants</b>`, loc: `Đoạn D, câu 1`,
+                quote: `...their diet or subsistence is based largely on <b>cultivated plants</b> and domesticated animals.`,
+                vi: `Bài chỉ nói bộ lạc sống chủ yếu nhờ cây trồng và vật nuôi, không nói họ trồng nhiều loại cây hay ít. Đáp án: <b>NOT GIVEN</b>.`,
+                tip: ``
+            },
+            3: {
+                kw: `One settlement is <b>more important</b> than any other`, loc: `Đoạn E, câu 2`,
+                quote: `Characteristically, <b>no one settlement dominates any of the others</b> in the region.`,
+                vi: `"more important than" = "dominates". Bài nói không khu định cư nào chi phối các khu khác, trái với câu hỏi. Đáp án: <b>FALSE</b>.`,
+                tip: ``
+            },
+            4: {
+                kw: `status ... determined by <b>how closely they are related to the chief</b>`, loc: `Đoạn F, câu 3`,
+                quote: `<b>Prestige and rank are determined by how closely related one is to the chief</b>, and there is no true stratification into classes.`,
+                vi: `"status" = "prestige and rank"; phần còn lại trùng khớp với bài. Đáp án: <b>TRUE</b>.`,
+                tip: `Một số trang đáp án ghi FALSE, nhưng với câu chữ trong bài đọc này, câu hỏi khớp hoàn toàn với đoạn F.`
+            },
+            5: {
+                kw: `people who <b>craft goods</b> in chiefdoms`, loc: `Đoạn G, câu 1 và 3`,
+                quote: `Often, there is <b>local specialization in craft products</b>... The chiefdom generally has a center of power, often with temples, residences of the chief and his retainers, and <b>craft specialists</b>.`,
+                vi: `Thủ lĩnh có thợ thủ công chuyên nghiệp ("craft specialists") và các địa phương chuyên làm hàng thủ công. Đáp án: <b>TRUE</b>.`,
+                tip: ``
+            },
+            6: {
+                kw: `king keeps order ... <b>maintaining a military</b>`, loc: `Đoạn H, câu 1`,
+                quote: `...the ruler (perhaps a king or sometimes a queen) has explicit authority to establish laws and also to <b>enforce them by the use of a standing army</b>.`,
+                vi: `"keeps order" = "enforce [laws]"; "maintaining a military" = "a standing army" (quân đội thường trực). Đáp án: <b>TRUE</b>.`,
+                tip: ``
+            },
+            7: {
+                kw: `Bureaucratic officers ... <b>higher salaries</b>`, loc: `Đoạn H, cuối đoạn`,
+                quote: `The central capital houses <b>a bureaucratic administration of officials</b>; one of their principal purposes is to collect revenue... and distribute it to government, army and craft specialists.`,
+                vi: `Bài chỉ nói nhiệm vụ của các quan chức (thu thuế, phân phối nguồn thu), không nói gì về lương của họ. Đáp án: <b>NOT GIVEN</b>.`,
+                tip: ``
+            },
+            8: {
+                kw: `<b>work sites</b>`, loc: `Đoạn C, câu 2`,
+                quote: `...and <b>work sites, where tools are made</b> or other specific activities carried out.`,
+                vi: `Ở các khu làm việc của thị tộc, người ta chế tạo công cụ. Đáp án: <b>tools</b>.`,
+                tip: ``
+            },
+            9: {
+                kw: `<b>other way of life</b> besides settled farming`, loc: `Đoạn D, câu 2`,
+                quote: `Typically, they are <b>settled farmers</b>, but <b>they may be nomadic</b> with a very different, mobile economy based on the intensive exploitation of livestock.`,
+                vi: `Ngoài làm nông định cư, bộ lạc có thể sống du mục, dựa vào chăn nuôi gia súc. Đáp án: <b>nomadic</b>.`,
+                tip: ``
+            },
+            10: {
+                kw: `Çatalhöyük ... housing units <b>arranged</b>`, loc: `Đoạn E, câu cuối`,
+                quote: `Or they may be <b>clusters of buildings grouped together</b>, for example, the pueblos of the American Southwest, and the early farming village or the small town of Çatalhöyük in modern Turkey.`,
+                vi: `Nhà ở Çatalhöyük được xếp thành từng cụm sát nhau, khác với kiểu nhà đứng riêng lẻ ở thung lũng Danube. Đáp án: <b>grouped together</b> (chấp nhận "clusters" / "in clusters").`,
+                tip: `Không chọn "free-standing": đó là kiểu nhà ở thung lũng Danube.`
+            },
+            11: {
+                kw: `chief gives to his subjects ... <b>besides crafted goods</b>`, loc: `Đoạn G, câu 1–2`,
+                quote: `...surpluses of these [craft products] and of <b>foodstuffs</b> are periodically paid as an obligation to the chief. He uses these to maintain his retainers and may use them for <b>redistribution to his subjects</b>.`,
+                vi: `Thứ thủ lĩnh phân phối lại cho thần dân gồm hàng thủ công và lương thực dư thừa. Ngoài hàng thủ công, đáp án là: <b>foodstuffs</b>.`,
+                tip: ``
+            },
+            12: {
+                kw: `<b>largest possible</b> population of a chiefdom`, loc: `Đoạn G, câu cuối`,
+                quote: `Chiefdoms vary greatly in size, but the range is generally <b>between about 5000 and 20,000 persons</b>.`,
+                vi: `Dân số thường dao động trong khoảng 5.000 đến 20.000 người, mức lớn nhất là 20.000. Đáp án: <b>20,000</b>.`,
+                tip: `Không điền 5000: đó là mức nhỏ nhất.`
+            },
+            13: {
+                kw: `<b>near the bottom</b> ... but <b>higher than the farmers</b>`, loc: `Đoạn H, câu 3`,
+                quote: `<b>Agricultural workers</b> and the poorer urban dwellers form the lowest classes, <b>with the craft specialists above</b>, and the priests and kinsfolk of the ruler higher still.`,
+                vi: `Thứ bậc từ thấp lên cao: nông dân và dân nghèo thành thị, rồi đến thợ thủ công, rồi đến tư tế và họ hàng của vua. Nhóm ngay trên nông dân là thợ thủ công chuyên nghiệp. Đáp án: <b>craft specialists</b>.`,
+                tip: `"poorer urban dwellers" là bẫy: họ cùng tầng lớp thấp nhất với nông dân, không cao hơn nông dân.`
+            }
+        }
+    };
+
+    // ================== ENGINE ==================
+    const NUMS = [];
+    const blockOf = {};
+    TEST.blocks.forEach(b => {
+        const ns = (b.type === 'notes' || b.type === 'dragnotes') ? b.gaps : b.type === 'multi' ? b.nums : b.items.map(i => i.n);
+        ns.forEach(n => { NUMS.push(n); blockOf[n] = b; });
+    });
+    NUMS.sort((a, b) => a - b);
+    const TOTAL = NUMS.length;
+
+    const emptyUser = () => { const u = {}; NUMS.forEach(n => u[n] = ""); return u; };
+    let user = emptyUser();
+    let submitted = false;
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isGap = n => blockOf[n].type === 'notes';
+    const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+    function isCorrect(n) {
+        const v = user[n];
+        if (!v) return false;
+        if (blockOf[n].type === 'multi') return blockOf[n].correct.includes(v);
+        const a = TEST.answers[n];
+        return Array.isArray(a) ? a.map(norm).includes(norm(v)) : v === a;
+    }
+    function label(n, v) {
+        const b = blockOf[n];
+        if (!v) return '(bỏ trống)';
+        return b.labels && b.labels[v] ? `${esc(v)} (${b.labels[v]})` : esc(v);
+    }
+    const correctVal = n => Array.isArray(TEST.answers[n]) ? TEST.answers[n][0] : TEST.answers[n];
+
+    function gap(n) {
+        return `<input type="text" class="gap" id="inp-${n}" placeholder="${n}" autocomplete="off" spellcheck="false" value="${esc(user[n])}" ${submitted ? 'disabled' : ''}>`;
+    }
+
+    function expHtml(n) {
+        const e = TEST.exp[n], ok = isCorrect(n);
+        let h = `<div class="verdict">${ok ? '✓ Đúng' : '✗ Sai'} | Câu ${n}: Bạn trả lời: <u>${label(n, user[n])}</u> | Đáp án: <u>${label(n, correctVal(n))}</u></div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        h += `<p><b>📍 Vị trí:</b> ${e.loc}</p><div class="quote">${e.quote}</div><p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${L === correctVal(n) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    function multiExp(b, sel, cnt) {
+        const e = TEST.exp[b.nums[0]];
+        let h = `<div class="verdict">${cnt === b.correct.length ? '✓ Đúng' : cnt ? '◐ Đúng một phần' : '✗ Sai'} | Câu ${b.nums[0]}–${b.nums[b.nums.length - 1]}: Bạn chọn: <u>${sel.length ? sel.slice().sort().join(', ') : '(bỏ trống)'}</u> | Đáp án: <u>${b.correct.join(', ')}</u> (đúng ${cnt}/${b.correct.length})</div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        if (e.loc) h += `<p><b>📍 Vị trí:</b> ${e.loc}</p>`;
+        if (e.quote) h += `<div class="quote">${e.quote}</div>`;
+        if (e.vi) h += `<p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${b.correct.includes(L) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    let dnPick = null;
+    function rerenderKeep() {
+        const qp = document.getElementById('quizPanel'), y = qp.scrollTop;
+        renderQuiz(); qp.scrollTop = y;
+    }
+
+    function renderBlock(b) {
+        const dis = submitted ? 'disabled' : '';
+        let h = `<div class="q-block"><h2>${b.title}</h2><div class="q-instr">${b.instr}</div>`;
+        if (b.type === 'radio') {
+            if (b.prompt) h += `<div class="mc-question">${b.prompt}</div>`;
+            for (const it of b.items) {
+                const opts = it.options || b.options;
+                h += `<div class="tf-item" id="q-${it.n}">
+                    <div class="tf-stmt"><b>${it.n}</b>${it.text}</div>
+                    <div class="tf-options">
+                        ${opts.map(o => `<label data-val="${o.v}"><input type="radio" name="q${it.n}" value="${o.v}" ${user[it.n] === o.v ? 'checked' : ''} ${dis}> ${o.label}</label>`).join('')}
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        } else if (b.type === 'notes') {
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => `<span id="q-${n}">${gap(+n)}</span>`)}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'multi') {
+            const chosen = b.nums.map(k => user[k]).filter(Boolean);
+            h += `<div class="tf-item" id="q-${b.nums[0]}"><span id="q-${b.nums[1]}"></span>
+                <div class="tf-stmt">${b.question}</div>
+                <div class="tf-options multi-opts">
+                    ${b.options.map(o => `<label data-val="${o.v}"><input type="checkbox" name="m${b.nums[0]}" value="${o.v}" ${chosen.includes(o.v) ? 'checked' : ''} ${dis}><b>${o.v}</b><span>${o.label}</span></label>`).join('')}
+                </div>
+                <div class="exp" id="exp-${b.nums[0]}"></div>
+            </div>`;
+        } else if (b.type === 'dragnotes') {
+            const used = b.gaps.map(k => user[k]).filter(Boolean);
+            const lab = v => b.options.find(o => o.v === v).label;
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => {
+                const v = user[+n];
+                return `<span class="dz ${v ? 'filled' : ''}" id="q-${n}" data-n="${n}" title="${v ? 'Bấm để xóa' : ''}">${v ? `<b>${v}</b>&nbsp;${lab(v)}` : `<b>${n}</b>`}</span>`;
+            })}</div>`;
+            h += `<div class="list-box dn-list">${b.options.map(o => `<span class="dn-chip ${used.includes(o.v) ? 'used' : ''}" draggable="${!submitted}" data-v="${o.v}"><b>${o.v}</b>&nbsp;${o.label}</span>`).join('')}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'grid') {
+            h += `<table class="grid-tbl"><thead><tr><th></th>${b.options.map(o => `<th>${o}</th>`).join('')}</tr></thead><tbody>`;
+            for (const it of b.items) {
+                h += `<tr id="q-${it.n}"><td class="grid-q"><b>${it.n}</b> ${it.text}</td>${b.options.map(o => `<td><label data-val="${o}" title="${o}"><input type="radio" name="q${it.n}" value="${o}" aria-label="${it.n} ${o}" ${user[it.n] === o ? 'checked' : ''} ${dis}></label></td>`).join('')}</tr>`;
+            }
+            h += `</tbody></table><div class="notes-exp-title">Giải thích chi tiết câu ${b.items[0].n}–${b.items[b.items.length - 1].n}</div>`;
+            h += b.items.map(it => `<div class="exp" id="exp-${it.n}"></div>`).join('');
+        } else if (b.type === 'select') {
+            if (b.listHtml) h += `<div class="list-box">${b.listHtml}</div>`;
+            for (const it of b.items) {
+                h += `<div class="sel-item" id="q-${it.n}">
+                    <div class="sel-row"><b>${it.n}</b><span>${it.text}</span>
+                        <select id="sel-${it.n}" aria-label="Question ${it.n}" ${dis}>
+                            <option value=""></option>
+                            ${b.options.map(o => `<option value="${o}" ${user[it.n] === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        }
+        return h + `</div>`;
+    }
+
+    function renderQuiz() {
+        document.getElementById('quiz-container').innerHTML =
+            TEST.blocks.map(renderBlock).join('') +
+            `<button class="btn-submit" id="submitQuizBtn" style="width:100%;padding:12px" ${submitted ? 'disabled' : ''}>Nộp bài và xem giải thích</button>`;
+
+        NUMS.forEach(n => {
+            const b = blockOf[n];
+            if (b.type === 'notes') {
+                document.getElementById(`inp-${n}`).addEventListener('input', e => { user[n] = e.target.value.trim(); updateNav(); });
+            } else if (b.type === 'dragnotes') {
+                if (n !== b.gaps[0] || submitted) return;
+                const put = (k, v) => { b.gaps.forEach(g => { if (user[g] === v) user[g] = ""; }); user[k] = v; dnPick = null; rerenderKeep(); };
+                const blk = document.getElementById(`q-${b.gaps[0]}`).closest('.q-block');
+                blk.querySelectorAll('.dn-chip').forEach(c => {
+                    c.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', c.dataset.v); c.classList.add('dragging'); });
+                    c.addEventListener('dragend', () => c.classList.remove('dragging'));
+                    c.addEventListener('click', () => { dnPick = dnPick === c.dataset.v ? null : c.dataset.v; blk.querySelectorAll('.dn-chip').forEach(x => x.classList.toggle('picked', x.dataset.v === dnPick)); });
+                });
+                b.gaps.forEach(k => {
+                    const z = document.getElementById(`q-${k}`);
+                    z.addEventListener('dragover', ev => { ev.preventDefault(); z.classList.add('over'); });
+                    z.addEventListener('dragleave', () => z.classList.remove('over'));
+                    z.addEventListener('drop', ev => { ev.preventDefault(); const v = ev.dataTransfer.getData('text/plain'); if (v) put(k, v); });
+                    z.addEventListener('click', () => { if (dnPick) put(k, dnPick); else if (user[k]) { user[k] = ""; rerenderKeep(); } });
+                });
+            } else if (b.type === 'multi') {
+                if (n !== b.nums[0]) return;
+                const boxes = [...document.querySelectorAll(`input[name="m${n}"]`)];
+                boxes.forEach(cb => cb.addEventListener('change', () => {
+                    let sel = boxes.filter(c => c.checked).map(c => c.value);
+                    if (sel.length > b.nums.length) { cb.checked = false; sel = sel.filter(v => v !== cb.value); }
+                    b.nums.forEach((k, i) => user[k] = sel[i] || "");
+                    updateNav();
+                }));
+            } else if (b.type === 'select') {
+                document.getElementById(`sel-${n}`).addEventListener('change', e => { user[n] = e.target.value; updateNav(); });
+            } else {
+                document.querySelectorAll(`input[name="q${n}"]`).forEach(r => r.addEventListener('change', e => {
+                    if (e.target.checked) user[n] = e.target.value;
+                    updateNav();
+                }));
+            }
+        });
+        document.getElementById('submitQuizBtn').addEventListener('click', evaluateQuiz);
+        updateNav();
+    }
+
+    function buildNav() {
+        const nav = document.getElementById('navPart');
+        nav.innerHTML = `<span>Part ${TEST.part}</span>` + NUMS.map(n => `<button class="nav-num" id="nav-${n}" data-q="${n}">${n}</button>`).join('');
+        nav.querySelectorAll('.nav-num').forEach(btn => btn.addEventListener('click', () => {
+            const n = +btn.dataset.q;
+            const el = document.getElementById(`q-${n}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = document.getElementById(`inp-${n}`) || document.getElementById(`sel-${n}`);
+            if (inp && !submitted) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+        }));
+    }
+
+    function updateNav() {
+        NUMS.forEach(n => {
+            const b = document.getElementById(`nav-${n}`);
+            b.className = 'nav-num';
+            if (submitted) b.classList.add(isCorrect(n) ? 'correct' : 'wrong');
+            else if (user[n]) b.classList.add('answered');
+        });
+    }
+
+    function evaluateQuiz() {
+        if (submitted) return;
+        const blanks = NUMS.filter(n => !user[n]).length;
+        if (blanks > 0 && !confirm(`Bạn còn ${blanks} câu chưa trả lời. Vẫn nộp bài?`)) return;
+
+        submitted = true;
+        let score = 0;
+        TEST.blocks.filter(b => b.type === 'multi').forEach(b => {
+            const sel = b.nums.map(k => user[k]).filter(Boolean);
+            const hits = sel.filter(v => b.correct.includes(v)), miss = sel.filter(v => !b.correct.includes(v));
+            const ordered = [...hits, ...miss];
+            b.nums.forEach((k, i) => user[k] = ordered[i] || "");
+        });
+        NUMS.forEach(n => {
+            const ok = isCorrect(n);
+            if (ok) score++;
+            const mb = blockOf[n];
+            if (mb.type === 'multi') {
+                if (n !== mb.nums[0]) return;
+                const sel = mb.nums.map(k => user[k]).filter(Boolean);
+                const cnt = sel.filter(v => mb.correct.includes(v)).length;
+                const box = document.getElementById(`exp-${n}`);
+                box.innerHTML = multiExp(mb, sel, cnt);
+                box.className = `exp show ${cnt === mb.correct.length ? 'ok' : 'bad'}`;
+                document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                    if (mb.correct.includes(l.dataset.val)) l.classList.add('is-correct');
+                    else if (sel.includes(l.dataset.val)) l.classList.add('is-wrong');
+                });
+                return;
+            }
+            const box = document.getElementById(`exp-${n}`);
+            box.innerHTML = expHtml(n);
+            box.className = `exp show ${ok ? 'ok' : 'bad'}`;
+            const t = blockOf[n].type;
+            if (t === 'notes') document.getElementById(`inp-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'dragnotes') document.getElementById(`q-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'select') document.getElementById(`sel-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                if (l.dataset.val === correctVal(n)) l.classList.add('is-correct');
+                else if (l.dataset.val === user[n]) l.classList.add('is-wrong');
+            });
+        });
+        document.querySelectorAll('.notes-exp-title').forEach(x => x.classList.add('show'));
+        document.querySelectorAll('.quiz-panel input, .quiz-panel select').forEach(el => el.disabled = true);
+        document.getElementById('submitQuizBtn').disabled = true;
+        document.getElementById('navSubmitBtn').disabled = true;
+        document.getElementById('scoreDisplay').innerText = `${score} / ${TOTAL}`;
+
+        const summary = document.getElementById('summary');
+        summary.innerHTML = `<b>Kết quả: ${score}/${TOTAL} câu đúng.</b>`;
+        summary.classList.add('show');
+        document.getElementById('quizPanel').scrollTo({ top: 0, behavior: 'smooth' });
+        updateNav();
+    }
+
+    function resetAll() {
+        clearAllHighlights();
+        submitted = false;
+        user = emptyUser();
+        document.getElementById('scoreDisplay').innerText = `0 / ${TOTAL}`;
+        document.getElementById('summary').classList.remove('show');
+        document.getElementById('navSubmitBtn').disabled = false;
+        renderQuiz();
+        document.getElementById('quizPanel').scrollTo({ top: 0 });
+    }
+
+    // ---------- HIGHLIGHT & NOTES (giống IELTS trên máy tính) ----------
+    const hl = { notes: {}, seq: 0 };
+    const hlMenu = document.getElementById('hlMenu');
+    const notePop = document.getElementById('notePop');
+    let pendingRange = null, activeId = null, noteId = null;
+
+    function hlRoot(node) {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        if (!el || el.closest('input, textarea, button, .hl-menu, .note-pop, .navbar, .topbar')) return null;
+        return el.closest('.reading-panel, .quiz-panel');
+    }
+
+    function wrapRange(range, id) {
+        let root = range.commonAncestorContainer;
+        if (root.nodeType !== 1) root = root.parentNode;
+        const nodes = [];
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: n => (range.intersectsNode(n) && n.nodeValue.trim() &&
+                !n.parentElement.closest('input, textarea, button, script, style'))
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        if (root.nodeType === 3 && range.intersectsNode(root)) nodes.push(root);
+        let made = 0;
+        nodes.forEach(n => {
+            const start = n === range.startContainer ? range.startOffset : 0;
+            const end = n === range.endContainer ? range.endOffset : n.length;
+            if (start >= end) return;
+            if (end < n.length) n.splitText(end);
+            const target = start > 0 ? n.splitText(start) : n;
+            if (!target.nodeValue.trim()) return;
+            const m = document.createElement('mark');
+            m.className = 'hl';
+            m.dataset.id = id;
+            target.parentNode.insertBefore(m, target);
+            m.appendChild(target);
+            made++;
+        });
+        return made;
+    }
+
+    const marksOf = id => document.querySelectorAll(`mark.hl[data-id="${id}"]`);
+
+    function unwrap(id) {
+        marksOf(id).forEach(m => {
+            const p = m.parentNode;
+            while (m.firstChild) p.insertBefore(m.firstChild, m);
+            p.removeChild(m);
+            p.normalize();
+        });
+        delete hl.notes[id];
+    }
+
+    function clearAllHighlights() {
+        [...new Set([...document.querySelectorAll('mark.hl')].map(m => m.dataset.id))].forEach(unwrap);
+        hl.notes = {};
+    }
+
+    function refreshNote(id) {
+        const marks = marksOf(id);
+        const txt = hl.notes[id];
+        marks.forEach((m, k) => {
+            m.classList.toggle('has-note', !!txt);
+            m.classList.toggle('note-end', !!txt && k === marks.length - 1);
+            if (txt) m.title = txt; else m.removeAttribute('title');
+        });
+    }
+
+    function place(el, x, y) {
+        el.style.display = 'block';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = Math.max(6, Math.min(x - w / 2, innerWidth - w - 6)) + 'px';
+        el.style.top = Math.max(6, Math.min(y + h > innerHeight - 6 ? y - h - 30 : y, innerHeight - h - 6)) + 'px';
+    }
+
+    function showMenu(x, y, mode) {
+        hlMenu.innerHTML = mode === 'new'
+            ? `<button data-a="hl">Highlight</button><button data-a="note">Notes</button>`
+            : `<button data-a="note">${hl.notes[activeId] ? 'Edit note' : 'Notes'}</button><button data-a="clear">Clear</button><button data-a="clearall">Clear all</button>`;
+        place(hlMenu, x, y);
+    }
+    const hideMenu = () => { hlMenu.style.display = 'none'; };
+    const hideNote = () => { notePop.style.display = 'none'; noteId = null; };
+
+    function openNote(id) {
+        noteId = id;
+        const marks = marksOf(id);
+        if (!marks.length) return;
+        const quote = [...marks].map(m => m.textContent).join(' ');
+        document.getElementById('npQuote').textContent = '"' + (quote.length > 90 ? quote.slice(0, 90) + '…' : quote) + '"';
+        document.getElementById('npText').value = hl.notes[id] || '';
+        const r = marks[marks.length - 1].getBoundingClientRect();
+        place(notePop, r.left + r.width / 2, r.bottom + 8);
+        document.getElementById('npText').focus();
+    }
+
+    function handlePointer(e) {
+        if (e.target.closest && e.target.closest('.hl-menu, .note-pop')) return false;
+        const sel = getSelection();
+        if (sel.rangeCount && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const r1 = hlRoot(range.startContainer), r2 = hlRoot(range.endContainer);
+            if (r1 && r1 === r2 && range.toString().trim()) {
+                pendingRange = range.cloneRange();
+                const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight);
+                const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+                const x = e.clientX ?? rect.right, y = e.clientY != null ? Math.max(e.clientY, rect.bottom) : rect.bottom;
+                showMenu(x, Math.min(y, innerHeight - 10) + 8, 'new');
+                return true;
+            }
+        }
+        const mark = e.target.closest && e.target.closest('mark.hl');
+        if (mark) {
+            activeId = mark.dataset.id;
+            const x = e.clientX ?? mark.getBoundingClientRect().left;
+            const y = e.clientY ?? mark.getBoundingClientRect().bottom;
+            showMenu(x, y + 12, 'existing');
+            return true;
+        }
+        hideMenu();
+        return false;
+    }
+
+    document.addEventListener('mouseup', e => setTimeout(() => handlePointer(e), 0));
+    document.addEventListener('touchend', e => setTimeout(() => handlePointer({
+        target: e.target,
+        clientX: e.changedTouches[0]?.clientX,
+        clientY: e.changedTouches[0]?.clientY
+    }), 250));
+    document.addEventListener('contextmenu', e => {
+        const inMark = e.target.closest && e.target.closest('mark.hl');
+        const sel = getSelection();
+        if (inMark || (!sel.isCollapsed && hlRoot(sel.anchorNode))) e.preventDefault();
+    });
+    document.addEventListener('mousedown', e => {
+        if (!e.target.closest('.note-pop') && notePop.style.display === 'block') hideNote();
+    });
+
+    hlMenu.addEventListener('mousedown', e => e.preventDefault());
+    hlMenu.addEventListener('click', e => {
+        const a = e.target.dataset.a;
+        if (!a) return;
+        if (a === 'hl' || (a === 'note' && pendingRange && hlMenu.querySelector('[data-a="hl"]'))) {
+            const id = 'h' + (++hl.seq);
+            if (wrapRange(pendingRange, id)) {
+                getSelection().removeAllRanges();
+                if (a === 'note') { hideMenu(); openNote(id); return; }
+            }
+        } else if (a === 'note') {
+            hideMenu(); openNote(activeId); return;
+        } else if (a === 'clear') {
+            unwrap(activeId);
+        } else if (a === 'clearall') {
+            clearAllHighlights();
+        }
+        pendingRange = null;
+        hideMenu();
+    });
+
+    document.getElementById('npSave').addEventListener('click', () => {
+        const t = document.getElementById('npText').value.trim();
+        if (t) hl.notes[noteId] = t; else delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npDelete').addEventListener('click', () => {
+        delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npCancel').addEventListener('click', hideNote);
+    document.querySelectorAll('.reading-panel, .quiz-panel').forEach(p => p.addEventListener('scroll', () => { hideMenu(); hideNote(); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideMenu(); hideNote(); } });
+
+
+    document.getElementById('resetQuizBtn').addEventListener('click', resetAll);
+    document.getElementById('navSubmitBtn').addEventListener('click', evaluateQuiz);
+    buildNav();
+    renderQuiz();
+</script>
+</body>
+</html>
